@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Decision Suite</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b1f27;--mu:#667085;--bd:#e2e5ea;--ac:#2563eb;--gd:#16a34a;--wr:#d97706;--bad:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#11141a;--card:#1a1f28;--tx:#e8ebf0;--mu:#9aa3b2;--bd:#2c3340;--ac:#60a5fa;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1150px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 10px}
+.card,.slide{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--bg);border-radius:10px;padding:10px}.kpi b{display:block;font-size:18px}.kpi span{color:var(--mu);font-size:12px}
+label{font-size:12px;color:var(--mu);display:block}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px;font:inherit}
+textarea{min-height:60px}
+.f{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{padding:5px;text-align:left;border-bottom:1px solid var(--bd);font-size:13px}th{color:var(--mu)}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;margin:2px}
+button.g{background:transparent;color:var(--bad);padding:4px 8px}button.s{background:var(--mu)}
+.bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.ch{position:relative;height:250px}
+.rec{border-left:4px solid var(--ac);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:6px}
+.go{border-color:var(--gd)}.wait{border-color:var(--wr)}.stop{border-color:var(--bad)}
+.note{font-size:12px;color:var(--mu)}
+.gr{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}.gr span{width:130px;flex:none}
+.gt{position:relative;flex:1;height:18px;background:var(--bg);border-radius:4px}
+.gt i{position:absolute;top:0;height:100%;background:var(--ac);border-radius:4px}.gt i.rk{background:repeating-linear-gradient(45deg,#dc2626,#dc2626 4px,#fca5a5 4px,#fca5a5 8px)}
+.gt b{position:absolute;top:-3px;height:24px;border-left:2px dashed var(--gd)}
+#pn{display:none}
+body.pres{overflow:hidden}
+body.pres .nonslide{display:none}
+body.pres main>.slides{position:fixed;inset:0;background:var(--bg);z-index:9;padding:30px}
+body.pres .slide{display:none;height:calc(100vh - 110px);overflow:auto;font-size:18px}
+body.pres .slide.on{display:block}
+body.pres .ch{height:52vh}
+body.pres #pn{display:flex;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:10}
+#docw{background:#fff;color:#111;font:14px/1.6 Georgia,"Times New Roman",serif;max-width:850px;margin:0 auto;padding:40px;border:1px solid var(--bd)}
+#docw h1{font-size:28px}#docw h2{font-size:18px;border-bottom:2px solid #2563eb;padding-bottom:3px;margin-top:26px}
+#docw table{min-width:0;margin:8px 0}#docw th,#docw td{border:1px solid #ccc;color:#111;font-size:13px}#docw img{max-width:100%}
+#docw .gr span{color:#111}#docw .gt{background:#eee}
+#docw *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{.np,#pn{display:none!important}body{background:#fff}#docw{border:0;padding:0;max-width:none}#docw h2{break-before:page}#docw h2.nb{break-before:auto}#docw img,#docw table{break-inside:avoid}}
+</style></head><body><main>
+<div class="np nonslide">
+<h1>Project Decision Suite</h1>
+<div class="bar">
+<select id="ps" style="width:auto"></select>
+<button id="bn">+ New project</button><button id="bd" class="s">Duplicate</button><button id="bx" class="s">Delete</button>
+<button id="bp">Presentation mode</button><button id="bw">Print proposal</button><button id="be">Download Excel</button>
+</div>
+<section class="card"><h2>1. Project details</h2>
+<div class="f" id="fl"></div>
+<div class="f"><div><label>Objective / problem statement</label><textarea id="obj"></textarea></div><div><label>Scope and deliverables</label><textarea id="scope"></textarea></div><div><label>Assumptions and terms</label><textarea id="assume"></textarea></div></div></section>
+<section class="card"><h2>2. Cost line items (three-point estimates)</h2><div class="wrap" id="ti"></div><button id="ai">+ Item</button></section>
+<section class="card"><h2>3. Team costing</h2><div class="wrap" id="tt"></div><button id="at">+ Role</button></section>
+<section class="card"><h2>4. Schedule tasks (weeks)</h2><div class="wrap" id="tk"></div><button id="ak">+ Task</button></section>
+</div>
+<div class="slides">
+<div class="slide"><h2 id="st"></h2><div class="kpis" id="kpis"></div><div id="dec" style="margin-top:12px"></div></div>
+<div class="slide"><h2>Budget breakup by category</h2><div class="ch"><canvas id="c1"></canvas></div></div>
+<div class="slide"><h2>Scenario analysis</h2><div class="grid"><div class="ch"><canvas id="c2"></canvas></div><div class="ch"><canvas id="c3"></canvas></div></div></div>
+<div class="slide"><h2>Cash flow plan</h2><div class="ch"><canvas id="c4"></canvas></div></div>
+<div class="slide"><h2>Timeline (Gantt) and schedule risk</h2><div id="gantt"></div><div class="grid" style="margin-top:12px"><div class="ch"><canvas id="c5"></canvas></div><div id="sk"></div></div></div>
+<div class="slide"><h2>Team costing</h2><div class="grid"><div class="ch"><canvas id="c6"></canvas></div><div class="ch"><canvas id="c7"></canvas></div></div></div>
+<div class="slide"><h2>Project comparison</h2><div class="ch"><canvas id="c8"></canvas></div><div class="wrap" id="cmp"></div></div>
+</div>
+<div id="pn"><button id="pv">◀ Prev</button><button id="nx">Next ▶</button><button id="ex" class="s">Exit</button></div>
+<div class="np nonslide" style="margin-top:14px"><h2>Proposal document preview (printable case study)</h2></div>
+<div id="docw"></div>
+<p class="note np nonslide">Outputs are probabilistic forecasts from your inputs, not guarantees. Accuracy depends on the quality of the estimates entered.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const mkP=n=>({name:n,client:"Acme Industries",cur:"₹",dur:6,mar:20,bud:5200000,benefit:9000000,author:"Your name, Your company",
+obj:"Replace the manual customer onboarding process with a self-service portal to cut cost and turnaround time.",
+scope:"Requirements, UX design, development, testing, deployment and user training.",
+assume:"Prices exclude taxes. Estimates valid 30 days. Scope changes handled by change request. Payment in 4 milestones.",
+items:[["Software","Licences and tools",120000,150000,210000],["Infrastructure","Cloud hosting",150000,200000,320000],["Infrastructure","Security audit",80000,100000,160000],["Training","User training",60000,80000,120000],["Marketing","Launch campaign",100000,140000,260000]],
+team:[["Developers",3,150000,5,90],["Designer",1,120000,2,80],["QA engineers",2,90000,3,80],["Project manager",1,140000,6,50]],
+tasks:[["Requirements",0,2,3,5],["Design",1,3,4,6],["Development",2,8,10,15],["Testing",3,3,4,7],["Deployment and training",4,1,2,4]]});
+let P=[mkP("Customer Portal")],cur=0,ch={},slides,si=0;
+try{const s=JSON.parse(localStorage.getItem("pds"));if(s&&s.length)P=s}catch(e){}
+const COL=["#2563eb","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#db2777","#65a30d"];
+const F=[["name","Project name"],["client","Client / company"],["cur","Currency"],["dur","Deadline (months)"],["mar","Target margin %"],["bud","Client budget"],["benefit","Client benefit per year"],["author","Prepared by"]];
+$("fl").innerHTML=F.map(f=>`<div><label>${f[1]}</label>${f[0]=="cur"?'<select id="cur"><option>₹</option><option>$</option><option>€</option><option>£</option></select>':`<input id="${f[0]}">`}</div>`).join("");
+const fmt=n=>{const c=P[cur].cur;return c+Math.round(n).toLocaleString(c=="₹"?"en-IN":"en-US")};
+function ed(host,arr,head,types){const h=$(host);h.innerHTML="<table><thead><tr>"+head.map(x=>"<th>"+x+"</th>").join("")+"<th></th></tr></thead><tbody></tbody></table>";const b=h.querySelector("tbody");
+arr.forEach((r,i)=>{const t=document.createElement("tr");r.forEach((v,j)=>{const d=document.createElement("td"),n=document.createElement("input");n.value=v;if(types[j]=="n")n.type="number";n.onchange=()=>{r[j]=types[j]=="n"?+n.value:n.value;calc()};d.appendChild(n);t.appendChild(d)});
+const d=document.createElement("td");d.innerHTML='<button class="g">✕</button>';d.firstChild.onclick=()=>{arr.splice(i,1);load()};t.appendChild(d);b.appendChild(t)})}
+function load(){const p=P[cur];F.forEach(f=>$(f[0]).value=p[f[0]]);["obj","scope","assume"].forEach(k=>$(k).value=p[k]);
+$("ps").innerHTML=P.map((x,i)=>`<option value="${i}" ${i==cur?"selected":""}>${x.name}</option>`).join("");
+ed("ti",p.items,["Category","Item","Best","Likely","Worst"],"ttnnn");ed("tt",p.team,["Role","Headcount","Monthly rate","Months","Utilisation %"],"tnnnn");ed("tk",p.tasks,["Task","After task # (0 = none)","Best wks","Likely wks","Worst wks"],"tnnnn");calc()}
+F.concat([["obj"],["scope"],["assume"]]).forEach(f=>{$(f[0]).onchange=()=>{const v=$(f[0]).value;P[cur][f[0]]=["name","client","cur","author","obj","scope","assume"].includes(f[0])?v:+v;if(f[0]=="name")load();else calc()}});
+$("ps").onchange=()=>{cur=+$("ps").value;load()};
+$("bn").onclick=()=>{P.push(mkP("New project "+(P.length+1)));cur=P.length-1;load()};
+$("bd").onclick=()=>{const c=JSON.parse(JSON.stringify(P[cur]));c.name+=" (copy)";P.push(c);cur=P.length-1;load()};
+$("bx").onclick=()=>{if(P.length>1){P.splice(cur,1);cur=0;load()}};
+$("ai").onclick=()=>{P[cur].items.push(["Other","New item",0,0,0]);load()};
+$("at").onclick=()=>{P[cur].team.push(["Role",1,0,1,100]);load()};
+$("ak").onclick=()=>{P[cur].tasks.push(["Task",0,1,1,2]);load()};
+function tri(a,m,b){if(b<=a)return m;const u=Math.random(),f=(m-a)/(b-a);return u<f?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m))}
+const pc=(a,p)=>a[Math.min(a.length-1,Math.floor(p*a.length))];
+function sim(p,N){const tm=p.team.map(t=>{const c=t[1]*t[2]*t[3]*t[4]/100;return["Team",t[0],c*.95,c,c*1.25]});
+const R=p.items.map(r=>[r[0],r[1],+r[2],+r[3],+r[4]]).concat(tm).map(r=>{r[2]=Math.min(r[2],r[3]);r[4]=Math.max(r[4],r[3]);return r});
+const sm=i=>R.reduce((s,r)=>s+r[i],0),S=[];for(let k=0;k<N;k++){let t=0;for(const r of R)t+=tri(r[2],r[3],r[4]);S.push(t)}S.sort((a,b)=>a-b);
+const like=sm(3),p50=pc(S,.5),p80=pc(S,.8),p95=pc(S,.95),mar=p.mar/100,cats={};R.forEach(r=>cats[r[0]]=(cats[r[0]]||0)+r[3]);
+return{R,S,like,best:sm(2),worst:sm(4),pert:R.reduce((s,r)=>s+(r[2]+4*r[3]+r[4])/6,0),p50,p80,p95,cont:p80-like,quote:p80*(1+mar),cats,
+pLoss:S.filter(x=>x>p.bud).length/N,pTgt:S.filter(x=>p.bud-x>=x*mar).length/N,tm}}
+function sch(p,N){const T=p.tasks.map(t=>[t[0],+t[1],+t[2],+t[3],+t[4]]);
+const run=f=>{const e=[],s=[];let mx=0;T.forEach((t,i)=>{const a=t[1]>0&&t[1]<=i?e[t[1]-1]:0,d=f(t);s.push(a);e.push(a+d);mx=Math.max(mx,a+d)});return{s,mx}};
+const b=run(t=>t[3]),E=[];for(let k=0;k<N;k++)E.push(run(t=>tri(t[2],t[3],t[4])).mx);E.sort((a,c)=>a-c);
+const dl=p.dur*4.345;return{T,starts:b.s,like:b.mx,E,p50:pc(E,.5),p80:pc(E,.8),p95:pc(E,.95),dl,pOK:E.filter(x=>x<=dl).length/E.length}}
+function mk(id,cfg){if(ch[id])ch[id].destroy();ch[id]=new Chart($(id),cfg)}
+Chart.defaults.animation=false;
+function hist(S,col){const lo=S[0],hi=S[S.length-1],w=(hi-lo)/24||1,h=new Array(24).fill(0);S.forEach(x=>h[Math.min(23,Math.floor((x-lo)/w))]++);return{labels:h.map((_,i)=>Math.round(lo+i*w)),datasets:[{data:h.map(x=>x/S.length*100),backgroundColor:col}]}}
+function calc(){const p=P[cur];try{localStorage.setItem("pds",JSON.stringify(P))}catch(e){}
+const r=sim(p,10000),sc=sch(p,5000),dur=Math.max(1,p.dur|0),mar=p.mar/100;
+Chart.defaults.color=getComputedStyle(document.body).color;Chart.defaults.borderColor="rgba(128,128,128,.25)";
+const O={responsive:true,maintainAspectRatio:false},NL={...O,plugins:{legend:{display:false}}};
+$("st").textContent=p.name+" – summary for "+p.client;
+$("kpis").innerHTML=[["Most likely cost",fmt(r.like)],["Expected (PERT)",fmt(r.pert)],["P80 budget",fmt(r.p80)],["P95 realistic worst",fmt(r.p95)],["Contingency",fmt(r.cont)],["Proposal price",fmt(r.quote)],["Schedule P80",sc.p80.toFixed(1)+" wks"],["On-time chance",(sc.pOK*100).toFixed(0)+"%"]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+const cn=Object.keys(r.cats).sort((a,b)=>r.cats[b]-r.cats[a]);
+mk("c1",{type:"doughnut",data:{labels:cn,datasets:[{data:cn.map(c=>r.cats[c]),backgroundColor:COL}]},options:O});
+mk("c2",{type:"bar",data:{labels:["Best","Likely","Expected","P80","P95","Worst"],datasets:[{data:[r.best,r.like,r.pert,r.p80,r.p95,r.worst],backgroundColor:["#16a34a","#2563eb","#0891b2","#d97706","#ea580c","#dc2626"]}]},options:NL});
+mk("c3",{type:"bar",data:hist(r.S,"#2563eb"),options:{...NL,scales:{y:{title:{display:true,text:"% of outcomes"}}}}});
+let w=[],tw=0;for(let m=0;m<dur;m++){const x=Math.sin(Math.PI*(m+.5)/dur)+.15;w.push(x);tw+=x}let a=0,b=0;const cl=[],cb=[];w.forEach(x=>{a+=r.like*x/tw;b+=r.p80*x/tw;cl.push(Math.round(a));cb.push(Math.round(b))});
+mk("c4",{type:"line",data:{labels:w.map((_,i)=>"M"+(i+1)),datasets:[{label:"Likely spend",data:cl,borderColor:"#2563eb"},{label:"P80 budget",data:cb,borderColor:"#d97706"},{label:"Client budget",data:cl.map(()=>p.bud),borderColor:"#16a34a",borderDash:[6,4],pointRadius:0}]},options:O});
+const tot=Math.max(sc.p95,sc.dl)*1.02||1;
+$("gantt").innerHTML=sc.T.map((t,i)=>{const s=sc.starts[i],d=t[3],ex=(t[4]-t[2])/6*1.28;return`<div class="gr"><span>${t[0]}</span><div class="gt"><i style="left:${s/tot*100}%;width:${d/tot*100}%"></i><i class="rk" style="left:${(s+d)/tot*100}%;width:${ex/tot*100}%"></i><b style="left:${sc.dl/tot*100}%"></b></div></div>`}).join("")+`<p class="note">Blue = likely duration, red stripes = schedule risk, dashed line = deadline (${sc.dl.toFixed(1)} weeks).</p>`;
+mk("c5",{type:"bar",data:hist(sc.E,"#d97706"),options:{...NL,scales:{y:{title:{display:true,text:"% of outcomes"}},x:{title:{display:true,text:"Project duration (weeks)"}}}}});
+$("sk").innerHTML=`<div class="rec">Likely: <b>${sc.like.toFixed(1)} wks</b> | P50 ${sc.p50.toFixed(1)} | P80 <b>${sc.p80.toFixed(1)}</b> | P95 ${sc.p95.toFixed(1)}</div><div class="rec ${sc.pOK>.8?"go":sc.pOK>.5?"wait":"stop"}">Chance of meeting the ${p.dur}-month deadline: <b>${(sc.pOK*100).toFixed(0)}%</b>${sc.pOK<.8?". Plan for "+Math.ceil(sc.p80/4.345)+" months or add buffer.":"."}</div>`;
+const tc=p.team.map(t=>t[1]*t[2]*t[3]*t[4]/100);
+mk("c6",{type:"bar",data:{labels:p.team.map(t=>t[0]),datasets:[{data:tc,backgroundColor:"#7c3aed"}]},options:{...NL,indexAxis:"y"}});
+mk("c7",{type:"doughnut",data:{labels:p.team.map(t=>t[0]),datasets:[{data:p.team.map(t=>t[1]),backgroundColor:COL}]},options:{...O,plugins:{title:{display:true,text:"Headcount"}}}});
+const all=P.map(q=>({q,r:sim(q,3000),s:sch(q,2000)}));
+mk("c8",{type:"bar",data:{labels:all.map(x=>x.q.name),datasets:[{label:"P80 cost",data:all.map(x=>Math.round(x.r.p80)),backgroundColor:"#2563eb"},{label:"Proposal price",data:all.map(x=>Math.round(x.r.quote)),backgroundColor:"#16a34a"},{label:"Client budget",data:all.map(x=>x.q.bud),backgroundColor:"#d97706"}]},options:O});
+const mg=x=>x.q.bud?((x.q.bud-x.r.p50)/x.q.bud*100).toFixed(0)+"%":"–";
+$("cmp").innerHTML="<table><tr><th>Project</th><th>P80 cost</th><th>Price</th><th>Overrun risk</th><th>Median margin</th><th>On-time</th><th>Payback</th></tr>"+all.map(x=>`<tr><td>${x.q.name}</td><td>${fmt(x.r.p80)}</td><td>${fmt(x.r.quote)}</td><td>${(x.r.pLoss*100).toFixed(0)}%</td><td>${mg(x)}</td><td>${(x.s.pOK*100).toFixed(0)}%</td><td>${x.q.benefit?(x.r.quote/(x.q.benefit/12)).toFixed(1)+" mo":"–"}</td></tr>`).join("")+"</table>";
+let cls="go",v="GO";const recs=[];
+if(p.bud<=0){v="Set a budget";cls="wait"}else if(p.bud<r.p50){v="NO-GO as scoped";cls="stop";recs.push(`Client budget ${fmt(p.bud)} is below the median cost ${fmt(r.p50)}; overrun chance ${(r.pLoss*100).toFixed(0)}%. Reduce scope or renegotiate.`)}
+else if(r.pLoss>.2||r.pTgt<.5||sc.pOK<.5){v="PROCEED WITH CAUTION";cls="wait";recs.push(`Overrun chance ${(r.pLoss*100).toFixed(0)}%, margin-target chance ${(r.pTgt*100).toFixed(0)}%, on-time chance ${(sc.pOK*100).toFixed(0)}%. Hold ${fmt(r.cont)} contingency.`)}
+else recs.push(`Overrun chance only ${(r.pLoss*100).toFixed(1)}%; margin-target chance ${(r.pTgt*100).toFixed(0)}%.`);
+const big=[...r.R].sort((a,b)=>(b[4]-b[3])-(a[4]-a[3]))[0];if(big)recs.push(`Biggest cost risk: <b>${big[1]}</b> (up to ${fmt(big[4]-big[3])} above likely). Firm up this estimate first.`);
+recs.push(`Largest category: <b>${cn[0]}</b> (${(r.cats[cn[0]]/r.like*100).toFixed(0)}% of cost). Review for savings.`);
+if(p.benefit)recs.push(`At ${fmt(r.quote)}, the client recovers the investment in about ${(r.quote/(p.benefit/12)).toFixed(1)} months.`);
+$("dec").innerHTML=`<div class="rec ${cls}"><b>Verdict: ${v}</b></div>`+recs.map(x=>`<div class="rec">${x}</div>`).join("");
+// document
+const im=id=>`<img src="${ch[id].toBase64Image()}" alt="">`,T2=(h,rows)=>"<table><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr>"+rows.map(x=>"<tr>"+x.map(y=>"<td>"+y+"</td>").join("")+"</tr>").join("")+"</table>";
+$("docw").innerHTML=`<h1>${p.name}</h1><p><b>Business proposal and case study</b><br>Prepared for: ${p.client}<br>Prepared by: ${p.author}<br>Date: ${new Date().toLocaleDateString("en-GB")}</p>
+<h2 class="nb">1. Executive summary</h2><p>${p.obj}</p><p>We propose to deliver this project in ${p.dur} months for <b>${fmt(r.quote)}</b>. The price is built from a simulation of 10,000 cost outcomes and 5,000 schedule outcomes, so it includes a contingency of ${fmt(r.cont)} that keeps cost within estimate in 80% of cases. Recommendation: <b>${v}</b>.</p>
+<div class="kpis">${$("kpis").innerHTML}</div>
+<h2>2. Scope and deliverables</h2><p>${p.scope}</p>
+<h2>3. Budget breakup</h2>${T2(["Category","Likely cost","Share"],cn.map(c=>[c,fmt(r.cats[c]),(r.cats[c]/r.like*100).toFixed(1)+"%"]).concat([["Contingency (P80)",fmt(r.cont),(r.cont/r.like*100).toFixed(1)+"%"],["Margin ("+p.mar+"%)",fmt(r.p80*mar),""],["<b>Total proposed price</b>","<b>"+fmt(r.quote)+"</b>",""]]))}${im("c1")}
+<h2>4. Cost scenarios and confidence</h2>${T2(["Scenario","Cost"],[["Best case",fmt(r.best)],["Most likely",fmt(r.like)],["Expected (PERT)",fmt(r.pert)],["P50",fmt(r.p50)],["P80",fmt(r.p80)],["P95",fmt(r.p95)],["Worst case",fmt(r.worst)]])}${im("c2")}${im("c3")}
+<h2>5. Cash flow plan</h2>${im("c4")}
+<h2>6. Schedule and risk</h2>${$("gantt").outerHTML}${$("sk").innerHTML}${im("c5")}
+<h2>7. Team and resource costing</h2>${T2(["Role","Headcount","Monthly rate","Months","Utilisation","Cost"],p.team.map((t,i)=>[t[0],t[1],fmt(t[2]),t[3],t[4]+"%",fmt(tc[i])]))}${im("c6")}
+<h2>8. Decision analysis</h2>${$("dec").innerHTML}
+<h2>9. Return on investment</h2><p>${p.benefit?`Expected client benefit: ${fmt(p.benefit)} per year. Payback period: ${(r.quote/(p.benefit/12)).toFixed(1)} months. First-year net benefit: ${fmt(p.benefit-r.quote)}.`:"Benefit not specified."}</p>
+<h2>10. Assumptions, terms and acceptance</h2><p>${p.assume}</p><p>Forecasts are probabilistic and depend on the accuracy of the inputs.</p><p><br>Client signature: ____________________ Date: __________<br><br>Provider signature: ____________________ Date: __________</p>`}
+function show(i){slides=document.querySelectorAll(".slide");si=(i+slides.length)%slides.length;slides.forEach((s,k)=>s.classList.toggle("on",k==si));window.dispatchEvent(new Event("resize"))}
+$("bp").onclick=()=>{document.body.classList.add("pres");show(0)};
+$("ex").onclick=()=>{document.body.classList.remove("pres");slides.forEach(s=>s.classList.remove("on"))};
+$("nx").onclick=()=>show(si+1);$("pv").onclick=()=>show(si-1);
+addEventListener("keydown",e=>{if(!document.body.classList.contains("pres"))return;if(e.key=="ArrowRight")show(si+1);if(e.key=="ArrowLeft")show(si-1);if(e.key=="Escape")$("ex").click()});
+$("bw").onclick=()=>window.print();
+$("be").onclick=()=>{const p=P[cur],r=sim(p,10000),sc=sch(p,3000),wb=XLSX.utils.book_new(),A=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+A("Summary",[["Project",p.name],["Client",p.client],["Best",r.best],["Likely",r.like],["Expected",r.pert],["P50",r.p50],["P80",r.p80],["P95",r.p95],["Worst",r.worst],["Contingency",r.cont],["Proposal price",r.quote],["Overrun risk",r.pLoss],["Schedule P80 weeks",sc.p80],["On-time chance",sc.pOK]]);
+A("Costs",[["Category","Item","Best","Likely","Worst"]].concat(r.R));
+A("Team",[["Role","Headcount","Monthly rate","Months","Utilisation %"]].concat(p.team));
+A("Schedule",[["Task","After #","Best wks","Likely wks","Worst wks"]].concat(p.tasks));
+A("Comparison",[["Project","P80 cost","Price","Client budget"]].concat(P.map(q=>{const x=sim(q,3000);return[q.name,x.p80,x.quote,q.bud]})));
+XLSX.writeFile(wb,p.name.replace(/\W+/g,"_")+".xlsx")};
+load();
+</script></body></html>
